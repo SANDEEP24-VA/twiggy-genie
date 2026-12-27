@@ -19,8 +19,11 @@ export function CartDrawer() {
     removeItem,
   } = useCart();
 
+  const closeBtnRef = React.useRef<HTMLButtonElement | null>(null);
+
   React.useEffect(() => {
     if (!drawerOpen) return;
+    closeBtnRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeDrawer();
     };
@@ -52,6 +55,7 @@ export function CartDrawer() {
             </div>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={closeDrawer}
             aria-label="Close cart"

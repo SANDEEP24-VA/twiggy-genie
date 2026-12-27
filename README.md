@@ -139,3 +139,8 @@ cancel_order(order_id="<ORDER_ID>", reason="Changed mind")
    - `/restaurants`, `/restaurants/[id]` — Discovery, menu filters, & interactive cart
    - `/checkout`, `/orders`, `/orders/[id]` — Order preview, two-stage `> ₹2,000` approval, tracking & cancellation
    - `/genie` — Twiggy Genie AI conversational workspace (`POST /api/proxy/agent/chat`) with expandable MCP tool activity & deterministic consent cards
+5. Run Playwright E2E & accessibility QA (with FastAPI on `:8000` and Next.js on `:3000`):
+   ```powershell
+   cd frontend
+   npx playwright test --workers=1 --reporter=list
+   ```

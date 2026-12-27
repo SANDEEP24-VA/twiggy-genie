@@ -43,12 +43,18 @@ export default function RootLayout({
       className={`${fraunces.variable} ${jakarta.variable} ${jetbrains.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-[#FFF8E9] text-[#19253B] antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#19253B] focus:text-[#FFF8E9] focus:font-semibold focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <ToastProvider>
           <CartProvider>
             <Suspense fallback={null}>
               <Navbar />
             </Suspense>
-            <main className="flex-1">
+            <main id="main-content" className="flex-1">
               <Suspense fallback={null}>{children}</Suspense>
             </main>
             <Footer />

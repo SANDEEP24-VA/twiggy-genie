@@ -53,3 +53,9 @@
     - `stage === "awaiting_confirm"` sends `"confirm order"` through `/api/proxy/agent/chat` (never calling `POST /api/orders` directly).
     - `stage === "awaiting_high_value_confirm"` renders a distinct second approval card for `> ₹2,000` orders and sends `"confirm high-value order"` through `/api/proxy/agent/chat`.
     - Duplicate clicks are blocked while `sending` is active.
+
+## 8. M6.5 Accessibility, Responsive QA & Polish
+- **WCAG 2.1 AA Compliance:** Automated `@axe-core/playwright` (`wcag2a`, `wcag2aa`, `wcag21aa`) audits verify zero critical/serious violations across all 11 routes (`/`, `/login`, `/signup`, `/eval`, `/profile`, `/restaurants`, `/restaurants/[id]`, `/checkout`, `/orders`, `/orders/[id]`, `/genie`).
+- **Keyboard & Dialog Accessibility:** Added skip-to-main-content link in `layout.tsx`, global `focus-visible` saffron ring in `globals.css`, `Escape`-to-close on `Navbar` mobile drawer and `CartDrawer`, and initial close-button focus when `CartDrawer` opens.
+- **Responsive Breakpoints:** Verified zero horizontal overflow across `1440×900`, `1280×800`, `768×1024`, `390×844`, and `360×800`; desktop `Navbar` switches to the mobile drawer below `lg` (`1024px`) so tablet (`768px`) never overflows.
+- **Code Quality:** Replaced `react-hook-form` `watch()` with `useWatch()` in `eval`, `profile`, and `signup` pages, eliminating all ESLint React Compiler warnings (`0 errors, 0 warnings`).

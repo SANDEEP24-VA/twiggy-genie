@@ -288,7 +288,7 @@ function RestaurantMenuContent() {
                 aria-pressed={active}
                 className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
                   active
-                    ? "bg-[#E75D4C] text-white border-[#E75D4C]"
+                    ? "bg-[#B83223] text-white border-[#9E2A1C]"
                     : "bg-[#FFF8E9] text-[#19253B] border-[#D6A52A]/40"
                 }`}
               >

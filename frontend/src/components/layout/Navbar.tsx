@@ -25,6 +25,15 @@ export function Navbar() {
     void refreshCart();
   }, [pathname, refresh, refreshCart]);
 
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
+
   const handleLogout = async () => {
     try {
       await apiClient.logout();
@@ -68,7 +77,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-2" aria-label="Primary navigation">
+        <nav className="hidden lg:flex items-center gap-1.5" aria-label="Primary navigation">
           {navLinks.map((link) => {
             const active = pathname === link.href;
             return (
@@ -87,7 +96,7 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden md:flex items-center gap-2.5">
+        <div className="hidden lg:flex items-center gap-2.5">
           {profile && (
             <Button
               variant="primary"
@@ -136,7 +145,7 @@ export function Navbar() {
         </div>
 
         {/* Mobile Controls */}
-        <div className="md:hidden flex items-center gap-2">
+        <div className="lg:hidden flex items-center gap-2">
           {profile && (
             <button
               type="button"
@@ -161,7 +170,7 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-[#D6A52A]/30 bg-[#19253B] px-4 py-4 space-y-2">
+        <div className="lg:hidden border-t border-[#D6A52A]/30 bg-[#19253B] px-4 py-4 space-y-2">
           {navLinks.map((link) => (
             <Link
               key={link.href}

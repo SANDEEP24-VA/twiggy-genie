@@ -17,7 +17,7 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
   ghost:
     "bg-transparent text-[#19253B] font-medium hover:bg-[#F5ECD7] focus-visible:ring-[#D6A52A]",
   danger:
-    "bg-[#E75D4C] text-white font-semibold hover:brightness-95 shadow-sm focus-visible:ring-[#19253B]",
+    "bg-[#B83223] text-white font-semibold hover:bg-[#9E2A1C] shadow-sm focus-visible:ring-[#19253B]",
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps["size"]>, string> = {

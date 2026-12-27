@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { UserPlus } from "lucide-react";
@@ -35,7 +35,7 @@ export default function SignupPage() {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<SignupFormValues>({
@@ -47,7 +47,7 @@ export default function SignupPage() {
     },
   });
 
-  const selectedAllergens = watch("allergens");
+  const selectedAllergens = useWatch({ control, name: "allergens" }) ?? [];
 
   const toggleAllergen = (allergen: string) => {
     const next = selectedAllergens.includes(allergen)
@@ -187,7 +187,7 @@ export default function SignupPage() {
                     aria-pressed={active}
                     className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
                       active
-                        ? "bg-[#E75D4C] text-white border-[#E75D4C]"
+                        ? "bg-[#B83223] text-white border-[#9E2A1C]"
                         : "bg-[#FFF8E9] text-[#19253B] border-[#D6A52A]/45 hover:border-[#FF941F]"
                     }`}
                   >

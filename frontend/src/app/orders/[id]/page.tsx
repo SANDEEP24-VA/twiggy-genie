@@ -170,8 +170,8 @@ function OrderDetailContent() {
       {/* Header Card */}
       <section className="rounded-3xl royal-gradient text-[#FFF8E9] gold-border p-6 sm:p-8 space-y-4 shadow-lg">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1">
-            <span className="font-mono-num text-xs text-[#D6A52A]">
+          <div className="space-y-1 min-w-0">
+            <span className="font-mono-num text-xs text-[#D6A52A] break-all">
               ORDER {order.id} · RESTAURANT {order.restaurant_id}
             </span>
             <h1 className="font-editorial text-2xl sm:text-3xl font-bold">
@@ -217,7 +217,7 @@ function OrderDetailContent() {
                           ? "border-[#FF941F] bg-[#FFF8E9] font-bold text-[#19253B]"
                           : completed
                             ? "border-[#247A53]/40 bg-[#247A53]/5 text-[#1A5B3E]"
-                            : "border-[#D6A52A]/25 bg-white text-[#2B3A55]/60"
+                            : "border-[#D6A52A]/25 bg-white text-[#2B3A55]/85"
                       }`}
                     >
                       <span className="flex items-center gap-2.5 font-mono-num">

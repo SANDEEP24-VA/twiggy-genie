@@ -476,7 +476,7 @@ function GenieChatSession({
               <span className="hidden sm:inline">Send</span>
             </Button>
           </div>
-          <div className="flex items-center justify-between text-[11px] text-[#19253B]/60">
+          <div className="flex items-center justify-between text-[11px] text-[#19253B]/75">
             <span>Press Enter to send · Shift+Enter for new line</span>
             {input.length > 1500 && (
               <span className="font-mono-num">
