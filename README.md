@@ -112,3 +112,24 @@ cancel_order(order_id="<ORDER_ID>", reason="Changed mind")
 - **Configuration (`.env`):** `GROQ_API_KEY`, `GROQ_MODEL` (`openai/gpt-oss-120b`), `GROQ_TIMEOUT_SECONDS` (`30.0`), `MCP_SERVER_URL` (`http://127.0.0.1:8000/mcp`).
 - **Behavior:** Discovers the 8 tools from `/mcp` over Streamable HTTP using the caller's Bearer token, persists multi-turn history in PostgreSQL (`conversations`, `conversation_messages`), and enforces deterministic order consent (`preview_order` → explicit confirmation → `place_order`, with a separate second confirmation above ₹2,000).
 - **Missing Key Behavior:** If `GROQ_API_KEY` is unset, the backend still starts normally and `/api/agent/chat` returns HTTP `503` with a clear configuration error.
+
+---
+
+## Frontend Setup (Next.js App Router — M6.1)
+
+1. Configure `frontend/.env.local` from `frontend/.env.example`:
+   ```env
+   FASTAPI_BASE_URL=http://127.0.0.1:8000
+   ```
+2. Install dependencies and run the development server:
+   ```powershell
+   cd frontend
+   npm install
+   npm run dev
+   ```
+3. Run frontend tests, linter, and production build:
+   ```powershell
+   npm test
+   npm run lint
+   npm run build
+   ```

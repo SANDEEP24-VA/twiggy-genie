@@ -1,0 +1,30 @@
+# TWIGGY GENIE — Frontend Architecture (M6.1)
+
+## 1. Stack & Pinned Versions
+- **Framework:** Next.js `16.5.3` (App Router, TypeScript strict mode)
+- **UI & Styling:** React `19.3.1`, Tailwind CSS `4.3.3`, `lucide-react@1.96.0`, `clsx`, `tailwind-merge`
+- **Forms & Validation:** `react-hook-form@7.94.0`, `zod@4.6.7`, `@hookform/resolvers@7.0.34`
+- **Testing:** `vitest@5.1.2`, `@testing-library/react@16.3.3`, `@testing-library/jest-dom@8.0.0`, `jsdom@31.3.0`
+
+## 2. Design Foundation
+- **Brand Tokens (`frontend/src/app/globals.css`):** Gold (`#D6A52A`), Saffron (`#FF941F`), Midnight Navy (`#19253B`), Warm Ivory (`#FFF8E9`), Emerald (`#247A53`), and Coral (`#E75D4C`), paired with `Fraunces`, `Plus Jakarta Sans`, and `JetBrains Mono`.
+- **Reusable Primitives (`frontend/src/components/`):** `Button`, `Input`, `Card`, `Badge`, `Dialog`, `ToastProvider`, `Navbar`, and `Footer`.
+
+## 3. Secure Next.js BFF & Authentication
+- **Server-Only Backend URL:** `FASTAPI_BASE_URL` (never exposed to browser JS).
+- **HttpOnly Cookie Session (`tg_session`):**
+  - `POST /api/session/login` → FastAPI `POST /api/auth/login`
+  - `POST /api/session/signup` → FastAPI `POST /api/auth/signup`
+  - `POST /api/session/eval` → FastAPI `POST /api/eval/token` (accepts `{diet, allergens, city, budget}` without email/password; manual submit only)
+  - `POST /api/session/logout` → FastAPI `POST /api/auth/logout` + clears cookie
+  - Attributes: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` in `NODE_ENV=production`, no `Domain` attribute. Raw bearer tokens are **never** returned in JSON responses to browser JavaScript.
+- **API Proxy (`/api/proxy/[...path]`):**
+  - Reads `tg_session` cookie server-side and forwards `Authorization: Bearer <token>`.
+  - Strict path/method allowlist (`isAllowedProxyPath`): blocks `..`, path traversal, `/mcp`, `/api/eval/token`, and unsupported routes (`403 Forbidden`).
+  - Validates `Origin`/`Referer` vs `Host` on all state-changing requests (`POST`, `PATCH`, `PUT`, `DELETE`) to prevent CSRF.
+
+## 4. M6.1 Pages
+- `/` — Editorial Landing Page with bespoke culinary imagery (`/images/hero-dosa.jpg`, `/images/hero-biryani.jpg`), discovery/eval CTAs, how-it-works, and Genie Shield safety messaging.
+- `/login` & `/signup` — React Hook Form + Zod authentication pages.
+- `/eval` — Evaluation access form (`diet`, `allergens`, `city`, `budget`).
+- `/profile` — Authenticated profile management (`GET` / `PATCH /api/proxy/me`) with dietary/allergen safety notice and kitchen cross-contact disclaimer.
