@@ -1,0 +1,33 @@
+# TWIGGY GENIE — Architecture & API Documentation (M1–M2)
+
+- **Stack:** FastAPI + Python 3.14, PostgreSQL 15, SQLAlchemy 2.0, Alembic, Pydantic v2, Argon2id (`argon2-cffi`).
+- **M1 Catalog:** `restaurants` (`R001`–`R120`), `dishes` (`D0001`–`D3000`), `dish_allergens` (normalized).
+- **M2.1 Auth & Profiles:**
+  - `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/me`, `PATCH /api/me`
+  - `POST /api/eval/token` (`{"diet", "allergens", "city", "budget"}` → `{"token": "..."}`, creating a fresh isolated evaluation user per call)
+  - Opaque bearer tokens stored as SHA-256 hashes in `auth_tokens` with expiration & revocation; Argon2id password hashes in `users`.
+- **M2.2 Discovery & ETA:**
+  - `GET /api/restaurants`, `GET /api/restaurants/{restaurant_id}`, `GET /api/restaurants/{restaurant_id}/menu`, `GET /api/dishes/{dish_id}`
+  - `Asia/Kolkata` operating-hours evaluation (including overnight `18:00-02:00`), Haversine ETA (`prep_minutes + travel_time` at configurable `25.0 km/h`, using saved user coordinates or deterministic city centroids).
+  - Restaurant `description` fields are preserved verbatim and flagged as `untrusted_catalog_data`.
+- **M2.3 Cart & Dietary Safety Engine:**
+  - `GET /api/cart`, `POST /api/cart/items`, `PATCH /api/cart/items/{item_id}`, `DELETE /api/cart/items/{item_id}`
+  - Single-restaurant-per-cart, monotonic `cart.version`, `total = sum(unit_price * quantity)` (no invented fees/taxes/discounts).
+  - Deterministic compatibility checks for `veg`, `jain`, `eggetarian`, `nonveg` + independent allergen exclusions (unknown allergens fail safely).
+- **M2.4 Order Lifecycle & Simulator:**
+  - `POST /api/orders/preview` → `confirmation_id` (cryptographically secure, single-use, user-bound, cart-version-locked, 10m TTL, `requires_high_value_confirm` when `> ₹2,000`).
+  - `POST /api/orders`, `GET /api/orders`, `GET /api/orders/{order_id}`, `POST /api/orders/{order_id}/cancel` (eligible in `PLACED`/`ACCEPTED`).
+  - `OrderSimulatorService.tick()` transitions `PLACED -> ACCEPTED -> PREPARING -> OUT_FOR_DELIVERY -> DELIVERED` with persistent `OrderEvent` timestamps.
+- **M3 Genie Shield Security Hardening:**
+  - Three-stage deterministic dietary/allergen enforcement (cart add/update, preview, placement) with fail-safe handling on unknown/malformed metadata ([docs/SECURITY.md](SECURITY.md)).
+  - Deterministic budget enforcement (`default_budget`, active `max_budget`, and `> ₹2,000` secondary confirmation gate).
+  - Explicit `<untrusted_catalog_data>` boundary ([untrusted_data.py](../backend/app/services/untrusted_data.py)) preserving all 8 malicious descriptions verbatim while neutralizing closure, address, and pre-approval payloads.
+  - Confirmation binding across user identity, cart version, items, prices, total, delivery address, expiry, and atomic single-use claim.
+- **M4 Remote MCP Server (`/mcp`):**
+  - Official Python MCP SDK (`mcp==2.4.1`) `MCPServer` over Streamable HTTP mounted at `/mcp` ([docs/MCP_ARCHITECTURE.md](MCP_ARCHITECTURE.md)).
+  - `TwiggyTokenVerifier` authenticates `Authorization: Bearer <token>` against `auth_tokens` and binds request-scoped `user_id` via `ContextVar`.
+  - Exposes exact 8 tools (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`) delegating to M2/M3 services.
+- **M5 AI Agent (`POST /api/agent/chat`):**
+  - `AgentService` integrates `AsyncGroq` (`groq==1.7.0`) with `McpClientService` (`mcp==2.4.1` Streamable HTTP) forwarding the user's Bearer token per request ([docs/AGENT_ARCHITECTURE.md](AGENT_ARCHITECTURE.md), [docs/AGENT_BEHAVIOR.md](AGENT_BEHAVIOR.md)).
+  - Persists multi-turn history and `pending_action` in `conversations` and `conversation_messages` (`0005_m5_conversations`).
+  - Deterministic consent controller gates `place_order`, `> ₹2,000` high-value approval, and `cancel_order`.
