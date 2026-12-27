@@ -40,13 +40,22 @@ export default function LandingPage() {
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
+            <Link href="/genie">
+              <Button
+                variant="outline"
+                size="lg"
+                className="bg-[#D6A52A]/20 text-[#FFF8E9] border-[#D6A52A]/60 hover:bg-[#D6A52A]/30"
+              >
+                <Sparkles className="w-4 h-4 text-[#D6A52A]" />
+                Order with Genie AI
+              </Button>
+            </Link>
             <Link href="/eval">
               <Button
                 variant="outline"
                 size="lg"
                 className="bg-white/10 text-[#FFF8E9] border-[#D6A52A]/50 hover:bg-white/20"
               >
-                <Sparkles className="w-4 h-4 text-[#FF941F]" />
                 Judge / Eval Access
               </Button>
             </Link>

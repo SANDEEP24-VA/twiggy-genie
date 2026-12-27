@@ -7,6 +7,7 @@ import { Menu, Sparkles, User, LogOut, X, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { apiClient } from "@/lib/api-client";
+import { clearGenieState } from "@/lib/genie-storage";
 import { useSession } from "@/hooks/useSession";
 import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/components/ui/Toast";
@@ -27,6 +28,7 @@ export function Navbar() {
   const handleLogout = async () => {
     try {
       await apiClient.logout();
+      clearGenieState();
       await refresh();
       await refreshCart();
       notify("Signed out securely.", "success");
@@ -42,6 +44,7 @@ export function Navbar() {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/restaurants", label: "Restaurants" },
+    ...(profile ? [{ href: "/genie", label: "Genie AI" }] : []),
     ...(profile ? [{ href: "/orders", label: "Orders" }] : []),
     { href: "/eval", label: "Eval Access" },
     ...(profile ? [{ href: "/profile", label: "Profile" }] : []),

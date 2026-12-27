@@ -259,3 +259,45 @@ export interface SessionStatusResponse {
   is_eval?: boolean;
   expires_at?: string;
 }
+
+export const MCP_TOOL_NAMES = [
+  "search_restaurants",
+  "get_menu",
+  "add_to_cart",
+  "view_cart",
+  "preview_order",
+  "place_order",
+  "track_order",
+  "cancel_order",
+] as const;
+
+export type McpToolName = (typeof MCP_TOOL_NAMES)[number];
+
+export interface AgentChatRequest {
+  message: string;
+  conversation_id?: string | null;
+}
+
+export interface ToolTraceEntry {
+  tool_name: string;
+  status: "ok" | "error" | "blocked" | string;
+  summary: string;
+  data: Record<string, unknown>;
+}
+
+export interface PendingActionSummary {
+  type: string;
+  stage: "awaiting_confirm" | "awaiting_high_value_confirm" | string;
+  restaurant_id?: string | null;
+  cart_version?: number | null;
+  final_amount?: number | null;
+  eta_minutes?: number | null;
+  requires_high_value_confirm: boolean;
+}
+
+export interface AgentChatResponse {
+  conversation_id: string;
+  reply: string;
+  tool_trace: ToolTraceEntry[];
+  pending_action: PendingActionSummary | null;
+}

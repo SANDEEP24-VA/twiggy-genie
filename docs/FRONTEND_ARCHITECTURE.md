@@ -43,3 +43,13 @@
   - Disables submit while placing and never silently retries `POST /api/proxy/orders` on ambiguous network/server failures.
 - **`/orders` & `/orders/[id]`:**
   - Displays `GET /api/proxy/orders` and `GET /api/proxy/orders/{id}` with the exact backend lifecycle (`PLACED` → `ACCEPTED` → `PREPARING` → `OUT_FOR_DELIVERY` → `DELIVERED`, or `CANCELLED`), persisted `events` log, manual + optional 15s periodic refresh, and confirmation-gated cancellation (`POST /api/proxy/orders/{id}/cancel`) enabled only for `PLACED` and `ACCEPTED`.
+
+## 7. M6.4 Genie AI Conversational Workspace
+- **`/genie` (`GenieWorkspacePage` + `GenieChatSession`):**
+  - Authenticated workspace backed strictly by `POST /api/proxy/agent/chat` (`FASTAPI_BASE_URL/api/agent/chat`). The browser never calls Groq or `/mcp` directly.
+  - **User-Isolated Tab Persistence (`genie-storage.ts`):** Stores `{ userId, conversationId, messages, pendingAction }` in tab-scoped `sessionStorage` keyed by `tg_genie_chat_v1:<user_id>`. React keys `<GenieChatSession key={profile.user_id} />` to isolate transcripts on account switches, and `Navbar` clears `tg_genie_chat_v1:*` on logout. Raw `confirmation_id`, `token`, `access_token`, `authorization`, and `api_key` fields are redacted before rendering or storing.
+  - **Untrusted Text & Tool Activity (`ToolActivityPanel.tsx`):** All messages and catalog/tool results render strictly as plain text (no `dangerouslySetInnerHTML`). Expandable activity panel maps the 8 MCP tools (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`) with status badges (`OK`, `ERROR`, `BLOCKED`) and sanitized payloads.
+  - **Deterministic Consent Cards (`PendingApprovalCard.tsx`):** Rendered exclusively from backend `pending_action`:
+    - `stage === "awaiting_confirm"` sends `"confirm order"` through `/api/proxy/agent/chat` (never calling `POST /api/orders` directly).
+    - `stage === "awaiting_high_value_confirm"` renders a distinct second approval card for `> ₹2,000` orders and sends `"confirm high-value order"` through `/api/proxy/agent/chat`.
+    - Duplicate clicks are blocked while `sending` is active.

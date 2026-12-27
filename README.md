@@ -133,3 +133,9 @@ cancel_order(order_id="<ORDER_ID>", reason="Changed mind")
    npm run lint
    npm run build
    ```
+4. Key frontend routes:
+   - `/` — Landing page
+   - `/login`, `/signup`, `/eval`, `/profile` — Authentication & dietary/allergen profile
+   - `/restaurants`, `/restaurants/[id]` — Discovery, menu filters, & interactive cart
+   - `/checkout`, `/orders`, `/orders/[id]` — Order preview, two-stage `> ₹2,000` approval, tracking & cancellation
+   - `/genie` — Twiggy Genie AI conversational workspace (`POST /api/proxy/agent/chat`) with expandable MCP tool activity & deterministic consent cards

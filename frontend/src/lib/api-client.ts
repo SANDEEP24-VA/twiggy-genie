@@ -1,4 +1,6 @@
 import type {
+  AgentChatRequest,
+  AgentChatResponse,
   Cart,
   DishDiscovery,
   EvalTokenPayload,
@@ -179,5 +181,11 @@ export const apiClient = {
     requestJson<OrderRead>(`/api/proxy/orders/${encodeURIComponent(orderId)}/cancel`, {
       method: "POST",
       body: JSON.stringify({ reason: reason ?? null }),
+    }),
+
+  chatWithAgent: (payload: AgentChatRequest) =>
+    requestJson<AgentChatResponse>("/api/proxy/agent/chat", {
+      method: "POST",
+      body: JSON.stringify(payload),
     }),
 };
