@@ -34,9 +34,9 @@ export default function LandingPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link href="/signup">
+            <Link href="/restaurants">
               <Button variant="primary" size="lg">
-                Explore &amp; Order
+                Explore Restaurants
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>

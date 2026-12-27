@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ToastProvider } from "@/components/ui/Toast";
+import { CartProvider } from "@/hooks/useCart";
+import { CartDrawer } from "@/components/cart/CartDrawer";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -41,9 +44,16 @@ export default function RootLayout({
     >
       <body className="min-h-screen flex flex-col bg-[#FFF8E9] text-[#19253B] antialiased">
         <ToastProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <CartProvider>
+            <Suspense fallback={null}>
+              <Navbar />
+            </Suspense>
+            <main className="flex-1">
+              <Suspense fallback={null}>{children}</Suspense>
+            </main>
+            <Footer />
+            <CartDrawer />
+          </CartProvider>
         </ToastProvider>
       </body>
     </html>

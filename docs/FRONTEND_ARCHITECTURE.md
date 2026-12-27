@@ -28,3 +28,8 @@
 - `/login` & `/signup` — React Hook Form + Zod authentication pages.
 - `/eval` — Evaluation access form (`diet`, `allergens`, `city`, `budget`).
 - `/profile` — Authenticated profile management (`GET` / `PATCH /api/proxy/me`) with dietary/allergen safety notice and kitchen cross-contact disclaimer.
+
+## 5. M6.2 Discovery, Menus & Interactive Cart
+- **`/restaurants` (`RestaurantsPage`):** Authenticated discovery dashboard calling `GET /api/proxy/restaurants` with `city`, `cuisine`, `min_rating`, `price_band`, `available_only`, and `max_travel_eta`, plus client-side name/ID filtering over fetched results. Restaurant descriptions are rendered strictly as plain text (`untrusted_catalog_data`).
+- **`/restaurants/[id]` (`RestaurantMenuPage`):** Loads `GET /api/proxy/restaurants/{id}/menu` with supported filters (`diet`, `jain_friendly`, `max_price`, `max_spice`, `max_eta`, `exclude_allergen`), displays `DishCard`s with `VegTypeBadge`, `JainBadge`, `SpiceMeter`, `AllergenList`, and `cross_contact_disclaimer`, and disables ordering when `!currently_available`.
+- **Interactive Cart (`CartProvider` + `CartDrawer`):** Persists cart state via `GET /api/proxy/cart`, `POST /api/proxy/cart/items`, `PATCH /api/proxy/cart/items/{id}`, and `DELETE /api/proxy/cart/items/{id}` without independent client-side total calculation, surfacing backend single-restaurant (`409`) and dietary/allergen (`422`) errors clearly.

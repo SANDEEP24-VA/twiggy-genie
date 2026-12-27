@@ -3,28 +3,32 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, Sparkles, User, LogOut, X } from "lucide-react";
+import { Menu, Sparkles, User, LogOut, X, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { apiClient } from "@/lib/api-client";
 import { useSession } from "@/hooks/useSession";
+import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/components/ui/Toast";
 
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { profile, refresh } = useSession();
+  const { cart, openDrawer, refreshCart } = useCart();
   const { notify } = useToast();
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   React.useEffect(() => {
     void refresh();
-  }, [pathname, refresh]);
+    void refreshCart();
+  }, [pathname, refresh, refreshCart]);
 
   const handleLogout = async () => {
     try {
       await apiClient.logout();
       await refresh();
+      await refreshCart();
       notify("Signed out securely.", "success");
       setMobileOpen(false);
       router.push("/login");
@@ -33,8 +37,11 @@ export function Navbar() {
     }
   };
 
+  const cartCount = cart ? cart.items.reduce((sum, item) => sum + item.quantity, 0) : 0;
+
   const navLinks = [
     { href: "/", label: "Home" },
+    { href: "/restaurants", label: "Restaurants" },
     { href: "/eval", label: "Eval Access" },
     ...(profile ? [{ href: "/profile", label: "Profile" }] : []),
   ];
@@ -77,6 +84,20 @@ export function Navbar() {
         </nav>
 
         <div className="hidden md:flex items-center gap-2.5">
+          {profile && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={openDrawer}
+              aria-label={`Open cart (${cartCount} items)`}
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span>Cart</span>
+              <span className="font-mono-num bg-[#19253B] text-[#FFF8E9] px-1.5 py-0.5 rounded-md text-xs">
+                {cartCount}
+              </span>
+            </Button>
+          )}
           {profile ? (
             <>
               <Link
@@ -110,15 +131,28 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile Hamburger */}
-        <button
-          type="button"
-          className="md:hidden p-2 rounded-xl text-[#FFF8E9] hover:bg-white/10"
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMobileOpen((prev) => !prev)}
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        {/* Mobile Controls */}
+        <div className="md:hidden flex items-center gap-2">
+          {profile && (
+            <button
+              type="button"
+              onClick={openDrawer}
+              aria-label={`Open cart (${cartCount} items)`}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#FF941F] text-[#19253B] text-xs font-bold"
+            >
+              <ShoppingBag className="w-3.5 h-3.5" />
+              <span className="font-mono-num">{cartCount}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="p-2 rounded-xl text-[#FFF8E9] hover:bg-white/10"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            onClick={() => setMobileOpen((prev) => !prev)}
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer */}
