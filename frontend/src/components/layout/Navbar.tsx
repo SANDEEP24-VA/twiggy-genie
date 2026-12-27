@@ -42,6 +42,7 @@ export function Navbar() {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/restaurants", label: "Restaurants" },
+    ...(profile ? [{ href: "/orders", label: "Orders" }] : []),
     { href: "/eval", label: "Eval Access" },
     ...(profile ? [{ href: "/profile", label: "Profile" }] : []),
   ];

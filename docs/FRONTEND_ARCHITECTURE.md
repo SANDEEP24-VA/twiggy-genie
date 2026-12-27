@@ -33,3 +33,13 @@
 - **`/restaurants` (`RestaurantsPage`):** Authenticated discovery dashboard calling `GET /api/proxy/restaurants` with `city`, `cuisine`, `min_rating`, `price_band`, `available_only`, and `max_travel_eta`, plus client-side name/ID filtering over fetched results. Restaurant descriptions are rendered strictly as plain text (`untrusted_catalog_data`).
 - **`/restaurants/[id]` (`RestaurantMenuPage`):** Loads `GET /api/proxy/restaurants/{id}/menu` with supported filters (`diet`, `jain_friendly`, `max_price`, `max_spice`, `max_eta`, `exclude_allergen`), displays `DishCard`s with `VegTypeBadge`, `JainBadge`, `SpiceMeter`, `AllergenList`, and `cross_contact_disclaimer`, and disables ordering when `!currently_available`.
 - **Interactive Cart (`CartProvider` + `CartDrawer`):** Persists cart state via `GET /api/proxy/cart`, `POST /api/proxy/cart/items`, `PATCH /api/proxy/cart/items/{id}`, and `DELETE /api/proxy/cart/items/{id}` without independent client-side total calculation, surfacing backend single-restaurant (`409`) and dietary/allergen (`422`) errors clearly.
+
+## 6. M6.3 Checkout, Two-Stage Approval & Order Tracking
+- **`/checkout` (`CheckoutPage`):**
+  - Calls `POST /api/proxy/orders/preview` (`delivery_address`, `delivery_lat`, `delivery_lng`, `max_budget`) and holds `confirmation_id` **exclusively in transient React state** (never in `localStorage`, `sessionStorage`, URLs, logs, or DOM text).
+  - Automatically invalidates `activePreview` when `cart.version` changes, on `409` stale cart, or on `410` expired preview.
+  - **Normal Approval (`<= ₹2,000`):** Distinct `Confirm & Place Order` click calls `POST /api/proxy/orders` (`high_value_confirmed: false`).
+  - **High-Value Two-Stage Approval (`> ₹2,000`):** Stage 1 (`Proceed to High-Value Approval`) opens a dedicated dialog without placing; Stage 2 requires checking an unchecked-by-default checkbox before `Confirm & Place High-Value Order` sends `high_value_confirmed: true`.
+  - Disables submit while placing and never silently retries `POST /api/proxy/orders` on ambiguous network/server failures.
+- **`/orders` & `/orders/[id]`:**
+  - Displays `GET /api/proxy/orders` and `GET /api/proxy/orders/{id}` with the exact backend lifecycle (`PLACED` → `ACCEPTED` → `PREPARING` → `OUT_FOR_DELIVERY` → `DELIVERED`, or `CANCELLED`), persisted `events` log, manual + optional 15s periodic refresh, and confirmation-gated cancellation (`POST /api/proxy/orders/{id}/cancel`) enabled only for `PLACED` and `ACCEPTED`.

@@ -203,9 +203,11 @@ export function CartDrawer() {
               <span className="font-mono-num text-xl text-[#19253B]">₹{cart.total}</span>
             </div>
             <p className="text-xs text-[#2B3A55]">{cart.pricing_note}</p>
-            <Button variant="navy" className="w-full" disabled>
-              Checkout &amp; Consent (M6.3)
-            </Button>
+            <Link href="/checkout" onClick={closeDrawer} className="block">
+              <Button variant="primary" className="w-full">
+                Proceed to Checkout →
+              </Button>
+            </Link>
           </div>
         )}
       </div>

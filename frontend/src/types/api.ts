@@ -125,6 +125,87 @@ export interface Cart {
   pricing_note: string;
 }
 
+export const ORDER_LIFECYCLE = [
+  "PLACED",
+  "ACCEPTED",
+  "PREPARING",
+  "OUT_FOR_DELIVERY",
+  "DELIVERED",
+] as const;
+
+export type OrderStatus = (typeof ORDER_LIFECYCLE)[number] | "CANCELLED";
+
+export const CANCELLABLE_ORDER_STATUSES = new Set<OrderStatus>([
+  "PLACED",
+  "ACCEPTED",
+]);
+
+export interface OrderPreviewRequest {
+  delivery_address?: string | null;
+  delivery_lat?: number | null;
+  delivery_lng?: number | null;
+  max_budget?: number | null;
+}
+
+export interface OrderPreviewItem {
+  dish_id: string;
+  item_name: string;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+}
+
+export interface OrderPreviewResponse {
+  confirmation_id: string;
+  restaurant_id: string;
+  cart_version: number;
+  items: OrderPreviewItem[];
+  final_amount: number;
+  eta_minutes: number;
+  delivery_address: string | null;
+  requires_high_value_confirm: boolean;
+  expires_at: string;
+}
+
+export interface PlaceOrderRequest {
+  confirmation_id: string;
+  recipient_name?: string | null;
+  delivery_address?: string | null;
+  max_budget?: number | null;
+  high_value_confirmed: boolean;
+}
+
+export interface OrderItemRead {
+  id: string;
+  dish_id: string;
+  item_name: string;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+}
+
+export interface OrderEventRead {
+  id: string;
+  status: string;
+  note: string | null;
+  created_at: string;
+}
+
+export interface OrderRead {
+  id: string;
+  restaurant_id: string;
+  confirmation_id: string;
+  status: OrderStatus;
+  total_price: number;
+  eta_minutes: number;
+  delivery_address: string | null;
+  recipient_name: string | null;
+  created_at: string;
+  updated_at: string;
+  items: OrderItemRead[];
+  events: OrderEventRead[];
+}
+
 export interface UserProfile {
   user_id: string;
   email: string | null;

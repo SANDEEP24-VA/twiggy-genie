@@ -4,6 +4,10 @@ import type {
   EvalTokenPayload,
   LoginPayload,
   MenuFilters,
+  OrderPreviewRequest,
+  OrderPreviewResponse,
+  OrderRead,
+  PlaceOrderRequest,
   ProfileUpdatePayload,
   RestaurantDiscovery,
   RestaurantFilters,
@@ -152,5 +156,28 @@ export const apiClient = {
   removeCartItem: (itemId: string) =>
     requestJson<Cart>(`/api/proxy/cart/items/${encodeURIComponent(itemId)}`, {
       method: "DELETE",
+    }),
+
+  previewOrder: (payload: OrderPreviewRequest) =>
+    requestJson<OrderPreviewResponse>("/api/proxy/orders/preview", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  placeOrder: (payload: PlaceOrderRequest) =>
+    requestJson<OrderRead>("/api/proxy/orders", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listOrders: () => requestJson<OrderRead[]>("/api/proxy/orders"),
+
+  getOrder: (orderId: string) =>
+    requestJson<OrderRead>(`/api/proxy/orders/${encodeURIComponent(orderId)}`),
+
+  cancelOrder: (orderId: string, reason?: string | null) =>
+    requestJson<OrderRead>(`/api/proxy/orders/${encodeURIComponent(orderId)}/cancel`, {
+      method: "POST",
+      body: JSON.stringify({ reason: reason ?? null }),
     }),
 };
