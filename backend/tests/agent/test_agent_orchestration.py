@@ -39,6 +39,7 @@ def test_missing_groq_key_returns_503_without_crashing_startup(
     from backend.app.main import app
 
     tok = issue_token(agent_live_server)
+    monkeypatch.setenv("AGENT_LLM_PROVIDER", "groq")
     monkeypatch.setenv("GROQ_API_KEY", "")
     get_settings.cache_clear()
     try:

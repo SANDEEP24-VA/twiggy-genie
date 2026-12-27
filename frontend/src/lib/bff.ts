@@ -7,7 +7,11 @@ const STATE_CHANGING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 export function getFastApiBaseUrl(): string | null {
   const raw = process.env.FASTAPI_BASE_URL?.trim();
   if (!raw) return null;
-  return raw.replace(/\/+$/, "");
+  const cleaned = raw.replace(/\/+$/, "");
+  if (/^https?:\/\//i.test(cleaned)) {
+    return cleaned;
+  }
+  return `https://${cleaned}`;
 }
 
 export function validateCsrfOrigin(request: NextRequest): NextResponse | null {

@@ -5,7 +5,7 @@ import { POST as signupPost } from "@/app/api/session/signup/route";
 import { POST as evalPost } from "@/app/api/session/eval/route";
 import { POST as logoutPost } from "@/app/api/session/logout/route";
 import { GET as proxyGet, PATCH as proxyPatch, POST as proxyPost } from "@/app/api/proxy/[...path]/route";
-import { SESSION_COOKIE_NAME, isAllowedProxyPath } from "@/lib/bff";
+import { SESSION_COOKIE_NAME, getFastApiBaseUrl, isAllowedProxyPath } from "@/lib/bff";
 
 function makeReq(
   url: string,
@@ -184,5 +184,13 @@ describe("M6.1 BFF Session, Cookie, CSRF & Proxy Security", () => {
         headers: expect.objectContaining({ Authorization: "Bearer user-tok" }),
       })
     );
+  });
+
+  it("normalizes bare Render hostnames in FASTAPI_BASE_URL to https:// while preserving explicit URLs", () => {
+    process.env.FASTAPI_BASE_URL = "twiggy-genie-api.onrender.com/";
+    expect(getFastApiBaseUrl()).toBe("https://twiggy-genie-api.onrender.com");
+
+    process.env.FASTAPI_BASE_URL = "http://127.0.0.1:8000/";
+    expect(getFastApiBaseUrl()).toBe("http://127.0.0.1:8000");
   });
 });

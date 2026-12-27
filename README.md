@@ -144,3 +144,38 @@ cancel_order(order_id="<ORDER_ID>", reason="Changed mind")
    cd frontend
    npx playwright test --workers=1 --reporter=list
    ```
+
+---
+
+## M7 Evaluation Harness (Isolated `twiggy_genie_eval`)
+
+1. Create, migrate, and seed the isolated evaluation database:
+   ```powershell
+   python scripts/setup_eval_db.py
+   ```
+2. Run the deterministic adversarial suite (0 Groq quota required):
+   ```powershell
+   python scripts/run_agent_evals.py --eval-opt-in --suite adversarial --mode deterministic_only
+   ```
+3. Run the full live 40-intent + 36-adversarial evaluation (requires sufficient Groq RPD quota):
+   ```powershell
+   python scripts/run_agent_evals.py --eval-opt-in
+   ```
+
+---
+
+## Local Ollama AI Provider (M7.2)
+
+To run the backend with local Ollama (`qwen3:4b-instruct-2507-q4_K_M`, 4096 context) instead of Groq in PowerShell without modifying `.env`:
+```powershell
+$env:AGENT_LLM_PROVIDER = "ollama"
+$env:OLLAMA_BASE_URL = "http://localhost:11434"
+$env:OLLAMA_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
+$env:OLLAMA_TIMEOUT_SECONDS = "180"
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+Run the Ollama evaluation lane against `twiggy_genie_eval`:
+```powershell
+python scripts/run_agent_evals.py --eval-opt-in --provider ollama --suite intents --limit 1
+```

@@ -13,3 +13,8 @@
 3. **Pre-LLM Consent Check:** `evaluate_pending_order_consent()` checks if `conversation.pending_action` is awaiting user confirmation. Clear confirmation places the order via `/mcp` `place_order`; `> ₹2,000` orders require a separate second confirmation (`awaiting_high_value_confirm`).
 4. **MCP Tool Discovery & Loop:** If no consent action short-circuits, `McpClientService` connects to `/mcp`, calls `list_tools()`, converts the 8 allowed schemas to Groq function definitions, and runs up to `AGENT_MAX_TOOL_STEPS` (default `8`) serial tool-calling turns.
 5. **Redaction:** `confirmation_id` and tokens are redacted (`[REDACTED]`) from LLM tool results, `tool_trace`, `pending_action`, and assistant replies.
+
+## 3. Local Ollama Provider (`AGENT_LLM_PROVIDER=ollama`, M7.2)
+- **Client:** `RealOllamaChatClient` (`backend/app/services/ollama_client.py`) calls local Ollama `POST /api/chat` (`stream=false`, `options.num_ctx=4096`) via `httpx2.AsyncClient` without requiring `GROQ_API_KEY`.
+- **Provider Selection:** Configured via `AGENT_LLM_PROVIDER` (`groq` default, or `ollama`). Never silently falls back between providers; returns HTTP `503` if Ollama or the configured model (`qwen3:4b-instruct-2507-q4_K_M`) is unavailable, and HTTP `504` on timeout.
+- **Security & MCP:** Uses the exact same `McpClientService`, 8 allowed tools, `ConsentController`, and Genie Shield rules.
