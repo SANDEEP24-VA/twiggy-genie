@@ -1,5 +1,6 @@
-# Render Blueprint for Twiggy Genie (INDIA AI Open Round 2 — Free Tier)
-# Review docs/RENDER_DEPLOYMENT.md and data/reports/render_preflight.md before deploying.
+
+# Render Blueprint for Twiggy Genie
+# INDIA AI Open Round 2 — Free Tier
 
 databases:
   - name: twiggy-genie-db
@@ -10,6 +11,7 @@ databases:
     postgresMajorVersion: "15"
 
 services:
+  # ---------------- BACKEND API ----------------
   - type: web
     name: twiggy-genie-api
     runtime: python
@@ -18,56 +20,80 @@ services:
     buildCommand: pip install -r backend/requirements.txt
     startCommand: python scripts/render_start.py
     healthCheckPath: /health
+
     envVars:
       - key: APP_ENV
         value: production
+
       - key: PORT
         value: "10000"
+
       - key: DATA_DIR
         value: .
+
       - key: DATABASE_URL
         fromDatabase:
           name: twiggy-genie-db
           property: connectionString
+
       - key: AGENT_LLM_PROVIDER
         value: groq
+
       - key: GROQ_MODEL
         value: openai/gpt-oss-120b
+
       - key: GROQ_TIMEOUT_SECONDS
         value: "30.0"
+
+      # Keep the actual secret in Render Dashboard.
       - key: GROQ_API_KEY
-        sync: false # Secret: supply in Render Dashboard
+        sync: false
+
+      # MCP server runs inside the backend service.
       - key: MCP_SERVER_URL
         value: http://127.0.0.1:10000/mcp
+
+      # Public backend hostname for MCP configuration.
       - key: PUBLIC_API_HOST
         fromService:
           type: web
           name: twiggy-genie-api
-          property: host
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+
+      # Public frontend hostname for MCP configuration.
       - key: PUBLIC_FRONTEND_HOST
         fromService:
           type: web
           name: twiggy-genie-web
-          property: host
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
 
+
+  # ---------------- FRONTEND WEB ----------------
   - type: web
     name: twiggy-genie-web
     runtime: node
     region: singapore
     plan: free
+
     rootDir: frontend
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start -- -H 0.0.0.0 -p $PORT
     healthCheckPath: /
+
     envVars:
       - key: NODE_ENV
         value: production
+
       - key: NODE_VERSION
         value: "20.19.0"
+
       - key: PORT
         value: "10000"
+
+      # Public backend hostname.
+      # Next.js getFastApiBaseUrl() adds https:// automatically.
       - key: FASTAPI_BASE_URL
         fromService:
           type: web
           name: twiggy-genie-api
-          property: host
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
